@@ -7,11 +7,11 @@ Mata kuliah IF25-40304 Pembelajaran Mesin Multimodal, ITERA.
 
 | Nama | NIM | Peran |
 | :--- | :--- | :--- |
-| ⟦nama⟧ | ⟦NIM⟧ | 1. Data dan Etika Data |
-| ⟦nama⟧ | ⟦NIM⟧ | 2. Baseline dan Pipeline |
-| ⟦nama⟧ | ⟦NIM⟧ | 3. Eksperimen Penyejajaran/Fusi |
-| ⟦nama⟧ | ⟦NIM⟧ | 4. Evaluasi dan Uji Kasus Sulit |
-| ⟦nama⟧ | ⟦NIM⟧ | 5. Integrasi dan Koordinasi |
+| Willy Syifa Luthfia | 123140071 | 1. Data dan Etika Data |
+| George Hansraj | 123140001 | 2. Baseline dan Pipeline |
+| Mario Fransiskus Sitepu | 123140023 | 3. Eksperimen Penyejajaran/Fusi |
+| Louis Hutabarat | 123140052 | 4. Evaluasi dan Uji Kasus Sulit |
+| Annisa Salsabila | 123140070 | 5. Integrasi dan Koordinasi |
 
 ## Persiapan
 

@@ -7,29 +7,28 @@ Mata kuliah IF25-40304 Pembelajaran Mesin Multimodal, ITERA — Ganjil 2026/2027
 
 | Nama | NIM | Peran |
 | :--- | :--- | :--- |
-| Willy Syifa Luthfia | 123140071* | 1. Data dan Etika Data |
+| Willy Syifa Luthfia | 123140071 | 1. Data dan Etika Data |
 | George Hansraj | 123140001 | 2. Baseline dan Pipeline |
 | Mario Fransiskus Sitepu | 123140023 | 3. Eksperimen Penyejajaran/Fusi |
 | Louis Hutabarat | 123140052 | 4. Evaluasi dan Uji Kasus Sulit |
 | Annisa Salsabila | 123140070 | 5. Integrasi dan Koordinasi |
 
-\*NIM Willy tertulis 123140070 pada laporan M1, tetapi 123140071 pada dokumen M0, M3, dan M4. README ini memakai 123140071 karena konsisten pada tiga dokumen; mohon konfirmasi sebelum publikasi.
-
 ## Ringkasan sistem
 
 Sistem melakukan retrieval gambar–teks dua arah pada SEA-VL Indonesian subset. Model akhir menggunakan checkpoint `laion/CLIP-ViT-B-32-xlm-roberta-base-laion5B-s13B-b90k`. Encoder dibekukan (0 parameter dilatih), embedding dinormalisasi L2, lalu ranking dihitung menggunakan cosine similarity. Evaluasi validation mencakup Gambar→Teks ID/EN dan Teks ID/EN→Gambar.
 
-## Struktur berkas yang diberikan
+## Struktur repository
 
-| Berkas | Isi |
+| Berkas/folder | Isi |
 | :--- | :--- |
-| `pipeline-tugas-akhir-pmm.ipynb` | Notebook integrasi end-to-end M1 baseline, M2 model comparison, M3 hard cases, audit, M4 inference. |
-| `M0_T01.zip` | Proposal M0 dan pernyataan integritas. |
-| `M1_T01.zip` | Notebook eksplorasi/audit data, notebook baseline, `val_clean.csv`, hasil evaluasi, dan laporan M1. |
-| `M2_T01.zip` | Notebook dan laporan eksperimen M2. |
-| `M3_T01.zip` | Notebook uji kasus sulit dan pernyataan etika/limitasi M3. |
-| `M4_T01.zip` | Protokol M4 dan CSV prediksi test privat. |
-| `final.zip` | Template laporan ringkasan, instruksi dosen, template README, dan template CSV. |
+| `pipeline-tugas-akhir-pmm.ipynb` | Notebook integrasi end-to-end M1 baseline, M2 model comparison, M3 hard cases, audit, dan M4 inference. |
+| `hasil_test_kelompok_01.csv` | Hasil prediksi Top-10 untuk test privat (181 query, 1.810 baris). |
+| `data/` | Dataset SEA-VL Indonesian subset (`train_clean.csv`, `val_clean.csv`, dan folder `images/`). |
+| `M0/` | Proposal M0, pernyataan integritas, dan notebook bundle data (`m0-code-bundle-data.ipynb`). |
+| `M1/` | Notebook eksplorasi/audit data, notebook baseline, README M1, dan laporan M1. |
+| `M2/` | Notebook eksperimen perbandingan model, README M2, dan laporan eksperimen M2. |
+| `M3/` | Notebook uji kasus sulit dan analisis limitasi M3. |
+| `M4/` | Notebook evaluasi kategori kelas jarang, protokol, dan uji data test M4. |
 
 ## Persiapan
 
@@ -48,7 +47,7 @@ python -m venv .venv
 source .venv/bin/activate
 
 python -m pip install --upgrade pip
-python -m pip install numpy pandas pillow matplotlib torch open_clip_torch sentence-transformers transformers ipython jupyter
+python -m pip install numpy pandas pillow matplotlib torch open_clip_torch sentence-transformers transformers sentencepiece protobuf ipython jupyter
 ```
 
 Model pretrained diunduh saat pertama kali dijalankan, sehingga koneksi internet diperlukan pada proses awal. Setelah bobot tersedia di cache lokal, eksekusi berikutnya dapat memakai cache tersebut.
@@ -57,8 +56,8 @@ Model pretrained diunduh saat pertama kali dijalankan, sehingga koneksi internet
 
 ### Cara utama — notebook integrasi
 
-1. Ekstrak `M0_T01.zip` sampai `M4_T01.zip` untuk mengakses laporan/notebook milestone dan artefak pendukung.
-2. Siapkan bundel data dari LMS. Pastikan satu folder dataset memuat `train_clean.csv`, `val_clean.csv`, dan gambar sesuai path pada kolom `file`.
+1. Clone atau unduh repository ini. Folder `M0/` sampai `M4/` memuat laporan dan notebook masing-masing milestone.
+2. Pastikan folder `data/` (atau bundel data dari LMS) memuat `train_clean.csv`, `val_clean.csv`, dan gambar sesuai path pada kolom `file`.
 3. Buka `pipeline-tugas-akhir-pmm.ipynb` melalui Jupyter Lab, Kaggle Notebook, atau Google Colab.
 4. Pilih runtime CPU.
 5. Pada sel konfigurasi, biarkan `PATH_DATASET_ROOT` kosong untuk deteksi otomatis. Jika deteksi tidak menemukan satu lokasi yang unik, isi path folder dataset secara eksplisit.
@@ -73,7 +72,7 @@ jupyter lab pipeline-tugas-akhir-pmm.ipynb
 
 ### Notebook milestone terpisah
 
-Notebook pada arsip M1–M4 merupakan catatan pengerjaan milestone. Notebook audit M1 memakai `SEED = 42`; pipeline integrasi akhir menetapkan `SEED = 0`. Angka pada laporan harus dibaca bersama seed dan tahap eksekusinya, bukan dianggap berasal dari satu run yang sama.
+Notebook pada folder `M1/`–`M4/` merupakan catatan pengerjaan milestone. Notebook audit M1 memakai `SEED = 42`; pipeline integrasi akhir menetapkan `SEED = 0`. Angka pada laporan harus dibaca bersama seed dan tahap eksekusinya, bukan dianggap berasal dari satu run yang sama.
 
 ## Konfigurasi dan metrik
 
@@ -108,10 +107,3 @@ Format CSV submission: `arah,query_id,rank,hasil_id`. Setiap query memiliki 10 b
 Data: SEA-VL Indonesian subset (`KORIKA-AI/sea-vl_crowdsourcing_id`), diturunkan dari `SEACrowd/sea-vlcrowdsourcing`, lisensi **CC BY-SA 4.0**. Hasil turunan yang dibagikan mengikuti lisensi yang sama.
 
 Cahyawijaya, S., et al. (2025). *Crowdsource, Crawl, or Generate? Creating SEA-VL, a Multicultural Vision-Language Dataset for Southeast Asia*. ACL.
-
-## Informasi yang wajib dilengkapi sebelum publikasi/pengumpulan
-
-- Tambahkan tautan repository/folder proyek yang dapat diakses oleh Dosen Pengampu (`wayan.wisesa@if.itera.ac.id`).
-- Tambahkan hash commit/tag versi final dan catat perangkat CPU/RAM serta waktu eksekusi ulang dari cache kosong jika diminta.
-- Konfirmasi perbedaan NIM Willy Syifa Luthfia (123140070 pada laporan M1; 123140071 pada M0, M3, M4).
-- Pastikan bundel data dan izin akses source code tersedia bagi dosen. Jangan memasukkan test set privat ke repository publik.

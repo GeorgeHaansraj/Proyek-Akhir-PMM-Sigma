@@ -7,38 +7,53 @@ Mata kuliah IF25-40304 Pembelajaran Mesin Multimodal, ITERA — Ganjil 2026/2027
 
 | Nama | NIM | Peran |
 | :--- | :--- | :--- |
-| Willy Syifa Luthfia | 123140071* | 1. Data dan Etika Data |
+| Willy Syifa Luthfia | 123140071 | 1. Data dan Etika Data |
 | George Hansraj | 123140001 | 2. Baseline dan Pipeline |
 | Mario Fransiskus Sitepu | 123140023 | 3. Eksperimen Penyejajaran/Fusi |
 | Louis Hutabarat | 123140052 | 4. Evaluasi dan Uji Kasus Sulit |
 | Annisa Salsabila | 123140070 | 5. Integrasi dan Koordinasi |
 
-\*NIM Willy tertulis 123140070 pada laporan M1, tetapi 123140071 pada dokumen M0, M3, dan M4. README ini memakai 123140071 karena konsisten pada tiga dokumen; mohon konfirmasi sebelum publikasi.
-
 ## Ringkasan sistem
 
 Sistem melakukan retrieval gambar–teks dua arah pada SEA-VL Indonesian subset. Model akhir menggunakan checkpoint `laion/CLIP-ViT-B-32-xlm-roberta-base-laion5B-s13B-b90k`. Encoder dibekukan (0 parameter dilatih), embedding dinormalisasi L2, lalu ranking dihitung menggunakan cosine similarity. Evaluasi validation mencakup Gambar→Teks ID/EN dan Teks ID/EN→Gambar.
 
-## Struktur berkas yang diberikan
+## Struktur repository
 
-| Berkas | Isi |
+| Berkas/folder | Isi |
 | :--- | :--- |
-| `pipeline-tugas-akhir-pmm.ipynb` | Notebook integrasi end-to-end M1 baseline, M2 model comparison, M3 hard cases, audit, M4 inference. |
-| `M0_T01.zip` | Proposal M0 dan pernyataan integritas. |
-| `M1_T01.zip` | Notebook eksplorasi/audit data, notebook baseline, `val_clean.csv`, hasil evaluasi, dan laporan M1. |
-| `M2_T01.zip` | Notebook dan laporan eksperimen M2. |
-| `M3_T01.zip` | Notebook uji kasus sulit dan pernyataan etika/limitasi M3. |
-| `M4_T01.zip` | Protokol M4 dan CSV prediksi test privat. |
-| `final.zip` | Template laporan ringkasan, instruksi dosen, template README, dan template CSV. |
+| `pipeline-tugas-akhir-pmm.ipynb` | Notebook integrasi end-to-end M1 baseline, M2 model comparison, M3 hard cases, audit, dan M4 inference. |
+| `hasil_test_kelompok_01.csv` | Submission final M4 untuk test privat (181 query, 1.810 baris). |
+| `data/` | `train_clean.csv` dan `val_clean.csv`; gambar yang dirujuk CSV tidak disimpan di repository. |
+| `M0/` | Proposal, pernyataan integritas, dan notebook bundle data. |
+| `M1/` | Notebook eksplorasi/audit, notebook baseline, README, dan laporan M1. |
+| `M2/` | Notebook eksperimen perbandingan model, README, dan laporan M2. |
+| `M3/` | Notebook uji kasus sulit dan analisis limitasi M3. |
+| `M4/` | Notebook evaluasi kategori kelas jarang, protokol, dan uji data test. |
 
-## Persiapan
+Untuk data, repository hanya menyertakan CSV train/validation; gambar yang dirujuk CSV dan bundle test privat tidak disimpan di GitHub. Data lengkap untuk menjalankan pipeline tersedia sebagai input Kaggle. Folder M0–M4 berisi dokumen dan notebook progres; pipeline final serta salinan submission berada di root repository. Jangan publikasikan bundle test privat.
 
-- Python 3.10 atau lebih baru.
-- Runtime CPU; GPU tidak diperlukan.
-- Dataset SEA-VL Indonesian subset dari LMS, termasuk `train_clean.csv`, `val_clean.csv`, folder `images/`, serta berkas atribusi.
-- Notebook akhir mencari folder dataset secara otomatis. Jika lebih dari satu folder ditemukan atau lokasi khusus digunakan, isi variabel `PATH_DATASET_ROOT` pada sel konfigurasi notebook.
+## Menyiapkan Kaggle
 
-Buat virtual environment dan pasang dependensi:
+- Gunakan runtime **CPU**; GPU tidak diperlukan.
+- Buka atau unggah `pipeline-tugas-akhir-pmm.ipynb` dari repository sebagai Kaggle Notebook.
+- Tambahkan dataset lengkap sebagai input Kaggle. Untuk M1/M2 dan audit, input harus memuat `train_clean.csv`, `val_clean.csv`, gambar sesuai path pada kolom `file`, serta atribusi data.
+- Tambahkan bundle test privat sebagai input Kaggle untuk menjalankan M4. Bundle harus memuat `galeri-test.csv`, `kueri-test.csv`, folder gambar, dan `ATTRIBUTION.md`.
+- Aktifkan akses internet Kaggle jika bobot model pretrained belum tersedia di cache.
+- Notebook mendeteksi dataset dan bundle test secara otomatis. Jika ada lebih dari satu kandidat atau deteksi gagal, isi `PATH_DATASET_ROOT` dan/atau `M4_BUNDLE_PATH` pada sel konfigurasi dengan path Kaggle yang sesuai.
+
+Salinan CSV di folder `data/` repo bukan pengganti dataset lengkap: gambar dan bundle test tidak ada di sana.
+
+### Menjalankan pipeline
+
+1. Pastikan dataset lengkap dan bundle test privat sudah ditambahkan pada bagian **Input** di Kaggle.
+2. Pilih runtime CPU.
+3. Jalankan notebook dari atas ke bawah dengan **Run All**. Pipeline integrasi menetapkan `SEED = 0`.
+4. Hasil lengkap, termasuk artefak antara, disimpan di `/kaggle/working/Output/`.
+5. Submission M4 dibuat di `/kaggle/working/Output/M4_Test_Output/hasil_test_kelompok_01.csv`. Berkas `hasil_test_kelompok_01.csv` di root repository adalah salinan submission final yang disimpan untuk pengumpulan.
+
+Notebook dapat dijalankan di luar Kaggle, tetapi pengguna perlu menyiapkan struktur dataset dan bundle test yang sama serta mengatur path konfigurasi yang sesuai.
+
+### Dependensi untuk eksekusi lokal (opsional)
 
 ```bash
 python -m venv .venv
@@ -48,24 +63,12 @@ python -m venv .venv
 source .venv/bin/activate
 
 python -m pip install --upgrade pip
-python -m pip install numpy pandas pillow matplotlib torch open_clip_torch sentence-transformers transformers ipython jupyter
+python -m pip install numpy pandas pillow matplotlib scikit-learn torch open_clip_torch sentence-transformers transformers sentencepiece protobuf ipython jupyter
 ```
 
 Model pretrained diunduh saat pertama kali dijalankan, sehingga koneksi internet diperlukan pada proses awal. Setelah bobot tersedia di cache lokal, eksekusi berikutnya dapat memakai cache tersebut.
 
-## Menjalankan ulang
-
-### Cara utama — notebook integrasi
-
-1. Ekstrak `M0_T01.zip` sampai `M4_T01.zip` untuk mengakses laporan/notebook milestone dan artefak pendukung.
-2. Siapkan bundel data dari LMS. Pastikan satu folder dataset memuat `train_clean.csv`, `val_clean.csv`, dan gambar sesuai path pada kolom `file`.
-3. Buka `pipeline-tugas-akhir-pmm.ipynb` melalui Jupyter Lab, Kaggle Notebook, atau Google Colab.
-4. Pilih runtime CPU.
-5. Pada sel konfigurasi, biarkan `PATH_DATASET_ROOT` kosong untuk deteksi otomatis. Jika deteksi tidak menemukan satu lokasi yang unik, isi path folder dataset secara eksplisit.
-6. Jalankan seluruh sel dari atas ke bawah (*Run All*). Notebook menetapkan `SEED = 0` untuk pipeline integrasi akhir.
-7. Hasil disimpan di folder `Output/` (atau lokasi output platform notebook), termasuk artefak baseline, eksperimen LAION, laporan hard cases, audit, dan keluaran M4.
-
-Contoh membuka notebook secara lokal:
+Untuk menjalankan notebook secara lokal:
 
 ```bash
 jupyter lab pipeline-tugas-akhir-pmm.ipynb
@@ -73,7 +76,7 @@ jupyter lab pipeline-tugas-akhir-pmm.ipynb
 
 ### Notebook milestone terpisah
 
-Notebook pada arsip M1–M4 merupakan catatan pengerjaan milestone. Notebook audit M1 memakai `SEED = 42`; pipeline integrasi akhir menetapkan `SEED = 0`. Angka pada laporan harus dibaca bersama seed dan tahap eksekusinya, bukan dianggap berasal dari satu run yang sama.
+Notebook pada folder `M1/`–`M4/` merupakan catatan pengerjaan milestone. Notebook audit M1 memakai `SEED = 42`; pipeline integrasi akhir menetapkan `SEED = 0`. Angka pada laporan harus dibaca bersama seed dan tahap eksekusinya, bukan dianggap berasal dari satu run yang sama.
 
 ## Konfigurasi dan metrik
 
@@ -98,8 +101,9 @@ Notebook pada arsip M1–M4 merupakan catatan pengerjaan milestone. Notebook aud
 | `Output/M1_Baseline/` | Metrik baseline empat arah dan ranking Top-10. |
 | `Output/LAION_Only_Experiment_Results/` | Hasil evaluasi M2 dan biaya komputasi varian. |
 | `Output/M3_Hard_Cases/` | Hasil softmax dan rincian lima kasus sulit. |
-| `Output/M4_Test_Output/hasil_test_kelompok_01.csv` | Prediksi Top-10 untuk test privat. |
-| `Output/M4_Test_Output/diagnostics/` | Artefak diagnostik internal; jangan dikirim kecuali diminta dosen. |
+| `Output/M4_Test_Output/hasil_test_kelompok_01.csv` | Submission Top-10 untuk test privat, dibuat saat notebook dijalankan di Kaggle. |
+| `Output/M4_Test_Output/diagnostics/` | Artefak diagnostik internal dari eksekusi; jangan dikirim kecuali diminta dosen. |
+| `hasil_test_kelompok_01.csv` | Salinan submission final yang tersedia di root repository. |
 
 Format CSV submission: `arah,query_id,rank,hasil_id`. Setiap query memiliki 10 baris ranking. Ikuti format final yang diumumkan dosen/LMS bila terdapat pembaruan.
 
@@ -108,10 +112,3 @@ Format CSV submission: `arah,query_id,rank,hasil_id`. Setiap query memiliki 10 b
 Data: SEA-VL Indonesian subset (`KORIKA-AI/sea-vl_crowdsourcing_id`), diturunkan dari `SEACrowd/sea-vlcrowdsourcing`, lisensi **CC BY-SA 4.0**. Hasil turunan yang dibagikan mengikuti lisensi yang sama.
 
 Cahyawijaya, S., et al. (2025). *Crowdsource, Crawl, or Generate? Creating SEA-VL, a Multicultural Vision-Language Dataset for Southeast Asia*. ACL.
-
-## Informasi yang wajib dilengkapi sebelum publikasi/pengumpulan
-
-- Tambahkan tautan repository/folder proyek yang dapat diakses oleh Dosen Pengampu (`wayan.wisesa@if.itera.ac.id`).
-- Tambahkan hash commit/tag versi final dan catat perangkat CPU/RAM serta waktu eksekusi ulang dari cache kosong jika diminta.
-- Konfirmasi perbedaan NIM Willy Syifa Luthfia (123140070 pada laporan M1; 123140071 pada M0, M3, M4).
-- Pastikan bundel data dan izin akses source code tersedia bagi dosen. Jangan memasukkan test set privat ke repository publik.
